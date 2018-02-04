@@ -36,9 +36,13 @@ observer.observe(target);
 ```
 
 ### Example1
-
 간단한 예제를 작성해봤는데, IntersectionObserver callback이 호출되고, 현재 viewport에 target이 보이면 Indicator의 배경색이 변하는 예제다.
 <br>
+<br>
+**[CodePen](https://codepen.io/lottie_zzing/pen/qxZjay/) 에서 확인하기**
+<br>
+전체 소스는 이 곳에 [FEstudy/javascript/IntersectionObserver/example1](https://github.com/LottieS2/FEstudy/blob/master/javascript/IntersectionObserver/example1/index.html)
+
 ```
 var observer = [];
 
@@ -80,9 +84,7 @@ targets.forEach(function(e, i) {
 });
 ```
 >일부로 option을 다르게 적용해봤다.
-<br>
-threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 않아서 intersectionRatio 로 판별했다.
+><br>
+>threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 >않아서 intersectionRatio 로 판별했다.
 
-*[CodePen](https://codepen.io/lottie_zzing/pen/qxZjay/) 에서 확인하기* 
 
-소스는 이 곳에 [FEstudy/javascript/IntersectionObserver/example1](https://github.com/LottieS2/FEstudy/blob/master/javascript/IntersectionObserver/example1/index.html)
