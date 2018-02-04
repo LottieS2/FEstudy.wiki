@@ -85,6 +85,16 @@ targets.forEach(function(e, i) {
 ```
 >일부로 option을 다르게 적용해봤다.
 ><br>
->threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 >않아서 intersectionRatio 로 판별했다.
+>threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 않아서 intersectionRatio 로 판별했다.
+
+### Example2 - 무한 스크롤
+한 때 무한 스크롤 기능을 구현할 일이 있어 [이 글](http://programmingsummaries.tistory.com/213)을 보면서 한 참 헤맸던 기억이 있다.. offset이고 뭐고 10번 읽어도 잘 모르겠다고 ㅠㅠㅠㅠ 무슨 원리 인지는 알겠는데 내가 짜라고 하면 잘 못 하겠는... 고런 것..
+<br>
+<br>
+IntersectionObserver를 사용하면 보이고/안 보일 때를 딱 알려주기 때문에 무한 스크롤 코드를 짜기가 훨씬 수월해진다!
+<br>
+[레진 기술 블로그](http://tech.lezhin.com/2017/07/13/intersectionobserver-overview) 에 있는 무한 스크롤 예제를 참고했다.
 
 
+
+### Polyfill
