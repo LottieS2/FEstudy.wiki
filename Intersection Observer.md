@@ -80,10 +80,9 @@ targets.forEach(function(e, i) {
 });
 ```
 >일부로 option을 다르게 적용해봤다.
+<br>
 threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 않아서 intersectionRatio 로 판별했다.
 
-
-<p data-height="301" data-theme-id="0" data-slug-hash="qxZjay" data-default-tab="js,result" data-user="lottie_zzing" data-embed-version="2" data-pen-title="Intersection Observer - Example1" class="codepen">See the Pen <a href="https://codepen.io/lottie_zzing/pen/qxZjay/">Intersection Observer - Example1</a> by JinYeong Lee (<a href="https://codepen.io/lottie_zzing">@lottie_zzing</a>) on <a href="https://codepen.io">CodePen</a>.</p>
-<script async src="https://production-assets.codepen.io/assets/embed/ei.js"></script>
+*[CodePen](https://codepen.io/lottie_zzing/pen/qxZjay/) 에서 확인하기* 
 
 소스는 이 곳에 [FEstudy/javascript/IntersectionObserver/example1](https://github.com/LottieS2/FEstudy/blob/master/javascript/IntersectionObserver/example1/index.html)
