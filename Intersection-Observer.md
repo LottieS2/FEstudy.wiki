@@ -88,13 +88,26 @@ targets.forEach(function(e, i) {
 >threshold가 0 인 것은 isIntersecting 속성으로 판별이 잘 되는데 threshold가 0이 아니면 isIntersecting가 내 예상대로(?) 적용되지 않아서 intersectionRatio 로 판별했다.
 
 ### Example2 - 무한 스크롤
-한 때 무한 스크롤 기능을 구현할 일이 있어 [이 글](http://programmingsummaries.tistory.com/213)을 보면서 한 참 헤맸던 기억이 있다.. offset이고 뭐고 10번 읽어도 잘 모르겠다고 ㅠㅠㅠㅠ 무슨 원리 인지는 알겠는데 내가 짜라고 하면 잘 못 하겠는... 고런 것..
+한 때 무한 스크롤 기능을 구현할 일이 있어 [이 글](http://programmingsummaries.tistory.com/213)을 보면서 구현 했던 기억이 있다.
+<br>
+다만, 계산법을 이해하는 데 좀 시간이 많이 걸렸다.
 <br>
 <br>
-IntersectionObserver를 사용하면 보이고/안 보일 때를 딱 알려주기 때문에 무한 스크롤 코드를 짜기가 훨씬 수월해진다!
+IntersectionObserver를 사용하면 보이고/안 보일 때를 딱 알려주기 때문에 무한 스크롤 코드를 이를 이용해서 짜볼 수 있는데 [레진 기술 블로그](http://tech.lezhin.com/2017/07/13/intersectionobserver-overview) 에 소개 되어있다.
 <br>
-[레진 기술 블로그](http://tech.lezhin.com/2017/07/13/intersectionobserver-overview) 에 있는 무한 스크롤 예제를 참고했다.
-
-
+<br>
+하지만 이 코드는.. 계속 추가하는 것만 구현되어 있어 안 보이는 부분을 삭제할 수가 없다. 이게 계속 스크롤이 되면 무한히 늘어 나는데 안 보이는 부분을 삭제하지 않으면 결국 돔이 늘어나서 느려질 수 밖에 없고.. 이건 무한 스크롤의 제대로 된 기능이라고 할 수 없다.
+<br>
+<br>
+그래서 제거 하는 기능도 추가 구현해보려고 하는데 생각보다 계산이 복잡해진다... 그래서 바로 올리려다가 실패했다 ㅠㅠ 이건 아직 구현 중이라.. 다 구현되면 업데이트 해야지.
+<br>
+~~Repository에 push 되어 있는데.. 혹시나 누군가 받지 않길 바란다 ㅜㅜ 아니면 받아서 저에게 좀 알려주세요..!~~
 
 ### Polyfill
+
+아쉽게도 아직 지원하는 브라우저가 많이 없다..!
+<br>
+<img src="https://github.com/LottieS2/FEstudy/blob/master/javascript/IntersectionObserver/browser_support.PNG">
+<br>
+[Polyfill](https://github.com/w3c/IntersectionObserver/tree/master/polyfill) 은 있으니 이걸 사용 하면 된다.
+~~(본인은 아직 사용해본적 없음)~~
