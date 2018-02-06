@@ -7,3 +7,4 @@ Welcome to the FEstudy wiki!
 # HTML & CSS
 
 # 기타
+* [Algorithm](https://github.com/LottieS2/FEstudy/wiki/Algorithm)
