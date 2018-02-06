@@ -126,7 +126,6 @@ function quickSort(left, right, arr) {
   }
 ```
 * **[CodePen 에서 확인하기](https://codepen.io/lottie_zzing/pen/BYLyZL/)**
-<br>
 * 전체 코드는 [이 곳](https://github.com/LottieS2/FEstudy/blob/master/ETC/Algorithm/Sorting/QuickSort/index.html)에
 
 
