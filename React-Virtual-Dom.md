@@ -19,20 +19,20 @@ _이 문서는 공식 자료가 아니고 개인 공부를 정리한 것이기 �
 그리고 간단히 코드로 정말 추상적으로 짜본다면..
 
 
-```
+```Javascript
 <div id="testDIV">
    ...
 </div>
 ```
 > width와 height을 따로 따로 변경 하는 바람에 쓸데 없는 reflow가 일어나버렸다!
-```
+```Javascript
 var testDIV = document.getElementById("testDIV");
 testDIV.style.width="400px";
 testDIV.style.height="300px";
 ```
 
 > Virtual DOM은 대략 이런 맥락의 일을 할 것이다. ~(이렇게 동작한다는 것이 아닙니다...)~
-```
+```Javascript
 var testDIV = document.getElementById("testDIV");
 var testDIVClone = testDIV.cloneNode(true);
 testDIVClone.style.width="400px";
