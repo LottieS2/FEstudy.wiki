@@ -97,7 +97,7 @@ i가 pivot보다 작으면 j는 오른쪽으로 한 칸 이동하고 i 값과 �
 혹시 지금은 이해가 안 갈 지라도 차근히 생각하다보면.. 이해가 갈 것이다.
 
 실제 구현 코드는 아래와 같다.
-```
+```Javascript
 function quickSort(left, right, arr) {
     let pivot = left;
     let j = pivot;
