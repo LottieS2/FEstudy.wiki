@@ -10,7 +10,7 @@ Intersection Observer API는 한 element (target이라고 부름) 가 device vie
 
 예제는 [여기서](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)
 가져왔다.
-```
+```Javascript
 var options = {
   root: document.querySelector('#scrollArea'),
   rootMargin: '0px',
@@ -30,7 +30,7 @@ var observer = new IntersectionObserver(callback, options);
 
 위처럼 observer를 만든 다음 element에 붙이면 된다.
 
-```
+```Javascript
 var target = document.querySelector('#listItem');
 observer.observe(target);
 ```
@@ -43,7 +43,7 @@ observer.observe(target);
 <br>
 전체 소스는 이 곳에 [FEstudy/javascript/IntersectionObserver/example1](https://github.com/LottieS2/FEstudy/blob/master/javascript/IntersectionObserver/example1/index.html)
 
-```
+```Javascript
 var observer = [];
 
 function callback(entries, observer) {
