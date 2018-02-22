@@ -250,3 +250,5 @@ _**이 문서는 현재 작성 중입니다.**_
 * [자바스크립트 클로저 쉽게 이해하기
 ](http://chanlee.github.io/2013/12/10/understand-javascript-closure/)
 * [Understand JavaScript Closures With Ease](http://javascriptissexy.com/understand-javascript-closures-with-ease/)
+* [자바스크립트에서 사용되는 this에 대한 설명 1
+](http://webframeworks.kr/tutorials/translate/explanation-of-this-in-javascript-1/)
