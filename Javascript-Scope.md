@@ -241,6 +241,9 @@ function celebrityIDCreator(theCelebrities) { //외부함수
 
 ## 'this'
 
+## .call(), .apply(), .bind()를 이용하여 scope 변경하기
+
+## Private 및 Public Scope 만들기
 
 _**이 문서는 현재 작성 중입니다.**_
 
