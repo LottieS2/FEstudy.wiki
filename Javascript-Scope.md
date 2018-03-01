@@ -241,10 +241,368 @@ function celebrityIDCreator(theCelebrities) { //외부함수
 
 ## 'this'
 
+default로 _this_ 는 가장 바깥의 global object인 _Window_ 객체를 가리킨다.
+_this_ 의 값은 function을 어떻게 호출하느냐에 따라 달라지는데, JavaScript에서는 아래의 네 가지 방식으로 function을 실행할 수 있다.
+
+* 함수실행: `alert('Hellow World!')`
+* 메소드로서의 함수 실행: `console.log('Hellow World!')`
+* 생성자 실행: `new RegExp('\d')`
+* 간접 실행: `alert.call(undefined, 'Hello World!')`
+
+### 함수 실행과 함수 실행에서의 this
+함수 실행은 함수 객체로 계산 될 표현식이 열림 괄호, 콤마로 구분되는 인자들, 그리고 닫힘 괄호와 함께 수행된다.
+<br>
+이 표현식은 myObject.myFunction 과 괕이 메소드를 실행하기 위해 사용하는 속성 접근자가 될 수 없다. 예를 들어 `[1,5].join(',')` 는 함수 실행이 아니라 **메소드 호출** 이다
+
+함수 실행에 대한 간단한 예제
+```javascript
+function hello(name) {
+  return `Hello ${name}!`;
+}
+
+var message = hello('World');
+console.log(message); //'Hello World!'
+```
+`hello('World')`는 **함수 실행** 이다. `hello` 표현식은 뒤따라 오는 'World' 인자와 함께 함수 객체로 계산 될 것이다.
+
+심화 예제로 **IIFE(즉시실행함수)** 가 있다.
+```javascript
+var message = (function(name) {
+   return `Hello ${name}!`;
+})('World');
+console.log(message) // => 'Hello World!'
+```
+즉시실행함수 역시 함수 실행의 종류 중 하나다. 앞 부분에 위치한 괄호 쌍은 함수 객체로 바뀔 표현식이고, 뒤에 위치한 괄호 쌍은 함수에 전달될 인자들이다.
+
+함수 실행에 대한 설명은 이 정도로 하고, 이 때의 this는 어떤 값일까?
+> 함수 실행에서의 this는 전역 객체(Window) 이며, 엄격 모드(strict mode)에서는 undefined다.
+
+엄격 모드에 대해서는 다음에 정리해보도록 하고...
+아래 예제를 통해 확인해보자.
+```javascript
+function sum(a, b) {
+   console.log(this === window); // => true
+   this.myNumber = 20; // 전역 객체에 'myNumber'라는 속성을 추가
+   return a + b;
+}
+// sum()은 함수 호출이다.
+// sum()에서의 this는 전역 객체다. (window)
+sum(15, 16);     // => 31
+window.myNumber; // => 20
+```
+sum(15, 16)이 실행되자마자, 자바스크립트는 자동으로 this를 전역 객체로 가진다.
+<br>
+this가 함수 스코프 밖(최상단: 전역 실행 문맥)에서 사용되었을 경우, 여기서의 this 역시 전역 객체를 참조하게 된다.
+```javascript
+console.log(this === window); // => true
+this.myString = 'Hello World!';
+console.log(window.myString); // => 'Hello World!'
+```
+```html
+<!-- In an html file -->
+<script type="text/javascript">
+   console.log(this === window); // => true
+</script>
+```
+#### 주의! 내부 함수에서 this를 사용할 때!
+함수 실행할 때 흔히 하는 실수가 외부 함수에서의 this와 내부 함수에서의 this를 동일하게 생각하는 것이다.
+
+내부 함수의 문맥은 외부 함수의 문맥에 의존되는 게 아니라 오직 실행 환경에 좌우된다. 기대하는대로 this가 동작되려면 수정이 필요하다 (call, apply, bind 함수를 적용)
+
+아래의 예제는 두 수의 함계를 계산해준다.
+```javascript
+var numbers = {
+   numberA: 5,
+   numberB: 10,
+   sum: function() {
+     console.log(this === numbers); // => true
+     function calculate() {
+       // this는 window, 엄격 모드였으면 undefined
+       console.log(this === numbers); // => false
+       return this.numberA + this.numberB;
+     }
+     return calculate();
+   }
+};
+numbers.sum(); // NaN, 엄격 모드였으면 TypeError
+```
+>`numbers.sum()`은 객체 내에 있는 메소드를 실행하는 것이다. 그래서 `sum` 메소드 내의 this는 `numbers` 객체다. `calculate` 함수는 `sum` 내부에 정의되어있다. 그래서 아마도 `calculate()` 역시 this를 `numbers` 객체로 바라보고 있을 거라고 예상한다. 하지만 `calculate()`은 메소드 실행이 아닌 **함수 실행** 이다. 그리고 이 함수에서의 this는 전역 객체인 window다. (만약, 엄격 모드였다면 undefined) 비록 외부 함수의 문맥이 numbers 객체지만, calculate 함수에는 영향을 미치지 않는다.
+
+이 문제를 해결하기 위해 calculate 함수 역시 sum method와 동일한 문맥이 되어야 한다. 그래야 numberA와 numberB 속성에 접근 할 수 있기 때문이다. 해결책 중 하나로 .call 메소드를 사용하는 것이다.
+
+```JavaScript
+var numbers = {
+   numberA: 5,
+   numberB: 10,
+   sum: function() {
+     console.log(this === numbers); // => true
+     function calculate() {
+       console.log(this === numbers); // => true
+       return this.numberA + this.numberB;
+     }
+     // 문맥을 수정하기 위해 .call() 메소드를 적용
+     return calculate.call(this);
+   }
+};
+numbers.sum(); // => 15
+```
+메소드 실행, call 은 뒤에 자세히 보기로 하자!
+
+### 메소드 실행과 메소드 실행에서의 this
+메소드는 객체의 속성으로 있는 함수다. 예를 들어
+```JavaScript
+var myObject = {
+  // helloFunction is a method
+  helloFunction: function() {
+    return 'Hello World!';
+  }
+};
+var message = myObject.helloFunction();
+```
+`helloFunction` 은 myObject의 메소드이다. 메소드에 접근하기 위해서는 `myObject.helloFunction` 과 같은 속성 접근자를 이용해야한다.<br>
+메소드 실행은 속성 접근자 형태의 표현식이 함수 객체로 계산되면서 실행된다. 이 표현식은 함수와 마찬가지로 열림 괄호, 함수에 전달할 인자, 닫힘 괄호의 구조이다.
+
+앞서 설명한 함수 실행과 메소드 실행이 다르다는 점은 중요하다. 왜냐하면 둘은 서로 다른 타입이기 때문이다. 둘의 가장 큰 차이점은 메소드 실행은 속성 접근자를 통해 function(.functionProperty() or 'functionProperty')를 호출한다. 반면에 함수 실행은 속성 접근자를 사용하지 않고, ()와 같이 바로 호출한다.
+```javascript
+['Hello', 'World'].join(', '); // 메소드 실행
+({ ten: function() { return 10; } }).ten(); // 메소드 실행
+var obj = {};
+obj.myFunction = function() {
+  return new Date().toString();
+};
+obj.myFunction(); // 메소드 실행
+
+var otherFunction = obj.myFunction;
+otherFunction();     // 함수 실행
+parseFloat('16.60'); // 함수 실행
+isNaN(0);            // 함수 실행
+```
+메소드 실행에서의 this는?
+> 메소드 실행에서의 this는 메소드를 소유하고 있는 객체다. 객체 내에 있는 메소드를 실행할 때, 여기서의 this는 객체 자신이다.
+
+숫자를 증가하는 메소드를 가진 객체를 하나 만들어보자.
+```JavaScript
+var calc = {
+  num: 0,
+  increment: function() {
+    console.log(this === calc); // => true
+    this.num += 1;
+    return this.num;
+  }
+};
+// 메소드 실행. 여기서의 this는 calc.
+calc.increment(); // => 1
+calc.increment(); // => 2
+```
+calc.increment() 호출은 increment 함수의 문맥을 calc 객체로 만들어준다. 그래서 this.num 참조로 number 속성을 증가시하는 게 가능하도록 해준다. <br>
+
+
+그리고 자바스크립트 객체는 프로토타입에 있는 메소드를 상속 받는다. 상속 받은 메소드를 객체 내에서 실행한다면 메소드에서의 문맥은 객체 자신을 가리키게 된다. 음 프로토타입에 대해서도 나중에 다뤄보기로..
+
+```JavaScript
+var myDog = Object.create({
+  sayName: function() {
+     console.log(this === myDog); // => true
+     return this.name;
+  }
+});
+myDog.name = 'Milo';
+// 메소드 실행. 여기서의 this는 myDog.
+myDog.sayName(); // => 'Milo'
+```
+Object.create()는 myDog라는 새로운 객체를 만들고, 프로토타입을 설정한다. myDog 객체는 sayName이라는 메소드를 상속받는다. myDog.sayName()이 실행될 때, myDog가 실행 문맥이다.
+
+ECMAScript 6의 class 예약어에서 메소드 실행 문맥은 위와 마찬가지로 인스턴스 자신을 가리킨다.
+```JavaScript
+class Planet {
+  constructor(name) {
+    this.name = name;
+  }
+  getName() {
+    console.log(this === earth); // => true
+    return this.name;
+  }
+}
+var earth = new Planet('Earth');
+// 메소드 실행. 여기서의 this는 earth.
+earth.getName(); // => 'Earth'
+```
+
+#### 주의! 객체로부터 메소드를 분리할 때!
+객체 내에 있는 메소드는 별도의 변수로 분리할 수 있다. 이 변수를 통해 메소드를 호출할 때, 여기서의 this가 메소드가 정의되어있는 객체라고 생각할 수 있다.
+
+사실, 객체 밖에 있는 메소드를 호출할 경우, 함수 실행을 한 결과와 같다. 함수 실행을 할 경우 this는 전역 객체인 window를 가리킨다.(엄격 모드에서는 undefined)
+
+아래는 Animal 생성자로 myCat이라는 인스턴스를 생성하는 예제다. 그리고 setTimeout() 함수로 1초 뒤 myCat 객체의 정보를 출력한다.
+```JavaScript
+function Animal(type, legs) {
+  this.type = type;
+  this.legs = legs;
+  this.logInfo = function() {
+    console.log(this === myCat); // => false
+    console.log('The ' + this.type + ' has ' + this.legs + ' legs');
+  }
+}
+var myCat = new Animal('Cat', 4);
+// "The undefined has undefined legs" 출력
+// 혹은 엄격모드라면 TypeError 출력
+setTimeout(myCat.logInfo, 1000);
+```
+아마도 setTimeout으로 myCat.logInfo()를 호출할 때, myCat 객체가 출력될 거라고 예상할 것이다.
+<br>
+하지만 **setTimeout의 매개변수로 전달되었기 때문에 메소드는 객체로부터 분리** 되어있고, 1초 뒤 함수 실행이 된다. **logInfo가 함수로써 실행되기 때문에 여기서의 this는 전역 객체** 이거나 엄격 모드에서라면 undefined다. 그렇기 때문에 객체의 정보를 기대한 것대로 출력하지 못한다.
+
+이럴 경우 .bind 를 통해 강제로 scope을 지정해줄 수 있다.
+```javascript
+setTimeout(myCat.logInfo.bind(myCat), 1000);
+```
+.bind 에 대해서는 조금 있다가 다시 보기로 하자!
+
+### 생성자 실행과 생성자 실행에서의 this
+
+생성자 실행은 표현식 앞에 new라는 키워드가 붙었을 때, 함수 객체로 계산되어 수행된다. 이 표현식은 함수와 마찬가지로 열림 괄호, 함수에 전달할 인자, 닫힘 괄호의 구조다. 예를 들어 new RegExp('\d')와 같다.
+
+아래의 예제는 Country라는 함수가 생성자로 실행되는 내용이다.
+```javascript
+function Country(name, traveled) {
+   this.name = name ? name : 'United Kingdom';
+   this.traveled = Boolean(traveled); // boolean으로 타입 변환
+}
+Country.prototype.travel = function() {
+  this.traveled = true;
+};
+// Constructor invocation
+var france = new Country('France', false);
+// Constructor invocation
+var unitedKingdom = new Country;
+
+france.travel(); // Travel to France
+```
+`new Country('France', false)`은 Country 함수의 생성자 실행이다. 이것의 실행 결과는 France라는 이름을 가진 새로운 객체다. 만약 생성자에 아무런 매개 변수 없이 실행 된다면, `new Country` 처럼 괄호가 생략되어도 된다.
+
+ECMAScript 6에서는 생성자를 class라는 키워드로 정의할 수 있게 해준다.
+```javascript
+class City {
+  constructor(name, traveled) {
+    this.name = name;
+    this.traveled = false;
+  }
+  travel() {
+    this.traveled = true;
+  }
+}
+// 생성자 실행
+var paris = new City('Paris', false);
+paris.travel();
+```
+new City('Paris')은 생성자 실행이다. 이 객체에서 초기 값은 constructor라는 특수 메소드로 설정할 수 있다. 이 메소드 내에서의 this는 새로 만들어지는 객체를 바라보게 된다.
+
+생성자 호출은 **생성자의 프로토타입으로부터 속성을 상속받는 새로운 빈 객체** 를 만든다. 생성자 함수의 역할은 객체를 초기화하는 것이다. 이미 알고 있을지도 모르지만, 이 타입에서 this는 인스턴스를 가리킨다.
+
+myObject.myFunction과 같은 속성 접근자가 new 키워드 뒤에 오게되면, 자바스크립트는 메소드 실행이 아닌 생성자 실행으로 계산한다. 예를 들어 new myObject.myFunction()의 경우, 첫 번째로 extractedFunction = myObject.myFunction과 같이 함수가 추출되고, 그 다음으로 new extractedFunction()와 같이 생성자 실행으로 새로운 객체가 만들어진다.
+
+생성자 실행에서의 this는?
+> 생성자 실행에서의 this는 새롭게 만들어진 객체이다.
+
+생성자 실행에서의 문맥은 새롭게 만들어진 객체다. 생성자 실행은 객체에 초기값을 셋팅하기 위해 사용된다. 초기값 셋팅의 예로는 생성자 함수의 매개 변수로 받은 데이터, 속성을 위한 환경 변수, 이벤드 핸들러 등이 있다.
+
+아래 예제를 통해 문맥을 체크해보자.
+```javascript
+function Foo () {
+  console.log(this instanceof Foo); // => true
+  this.property = 'Default Value';
+}
+// 생성자 실행
+var fooInstance = new Foo();
+fooInstance.property; // => 'Default Value'
+```
+new Foo()은 생성자 실행이다. 여기서의 문맥은 Foo의 인스턴스가 된다. Foo의 내부에서는 초기값이 셋팅되었다. this.property는 default value라는 값을 가진다.
+
+#### 주의! new 를 깜빡할 때!
+new 키워드를 작성하지 않으면 생성자 실행이 아닌 함수 실행이 되기 때문에 this가 전역 객체를 가리키게 된다. 생성자 실행을 할 때 반드시 new 를 잊지말고 작성할 것!
+
+```JavaScript
+function Vehicle(type, wheelsCount) {
+  this.type = type;
+  this.wheelsCount = wheelsCount;
+  return this;
+}
+// Function invocation
+var car = Vehicle('Car', 4);
+car.type;       // => 'Car'
+car.wheelsCount // => 4
+car === window  // => true
+```
+위의 예제에서 Vehicle('Car', 4)은 속성을 window 객체에 추가한다.
+
+
+마지막으로 네 번째 방식인 간접 실행에 대해서 자세히 보도록 하자.
+
 ## .call(), .apply(), .bind()를 이용하여 scope 변경하기
+우리는 위에서 본 것 처럼 함수를 call 하는 방식에 따라 this값이 변경되는 걸 알았기 때문에 scope을 조작할 필요가 있다는 것도 알았다.
+
+반복문에서의 this를 고쳐볼 샘플 코드
+```javascript
+var links = document.querySelectorAll('nav li');
+for (var i = 0; i < links.length; i++) {
+  console.log(this); // [object Window]
+}
+```
+위의 코드에서 this값은 어떤 element를 가리키지 않고, scope을 변경하기 위해 아무런 행동도 안했기 때문에 this는 전역객체인 window를 가리킨다.
+
+### .call()과 .apply()
+위의 코드를 변경해서 배열 내의 각  element를 this 값으로 바꿔보자
+```JavaScript
+var links = document.querySelectorAll('nav li');
+for (var i = 0; i < links.length; i++) {
+    (function () {
+      console.log(this);
+    }).call(links[i]);
+}
+```
+위의 this의 값이 반복되는 element를 가리키도록 function의 scope을 links[i]로 변경했다.
+
+### .call()과 .apply() 차이
+위처럼 scope을 변경할 때 두 메소드를 사용하는데, 이 둘 사이에 약간의 차이가 있다.
+<br>
+.call()(scope, arg1, arg2, arg3)은 쉼표를 이용해 각 각의 인수를 구분하는 반면, .apply(scope, [arg1, agr2])는 하나의 배열을 이용해 인수를 넘겨준다.
+
+call() 또는 .apply()를 하더라도 실제 function을 호출한다는 점에서는 동일하다.
+
+```JavaScript
+myFunction(); //myFunction 호출
+```
+.call()을 사용해서 function을 호출 해보자.
+```javascript
+myFunction.call(scope); //.call()을 이용해 myFunction 호출
+```
+
+### .bind()
+.bind()는 function을 호출하지 않는다. 대신 function을 호출하기 전에 그 값들과 바인드 할 뿐이다.
+<br>
+무슨 소리인고 하니..
+
+우리는 function reference에 인수를 넣어 다른 function의 인수로 사용할 수 없다. 다음의 예처럼..
+```javascript
+// toggleNav가 addEventListener의 인수로 동작한다.  
+nav.addEventListener('click', toggleNav, false);
+
+// toggleNav(arg1, arg2)가 addEventListener의 인수로 동작하지 않고, 바로 실행된다.
+nav.addEventListener('click', toggleNav(arg1, arg2), false);
+```
+위의 경우 보통 아래 방식처럼 수정한다.
+```javascript
+nav.addEventListener('click', function () {
+  toggleNav(arg1, arg2);
+}, false);
+```
+다만 이 방식은 한 function의 내부 function으로 바뀌었기 때문에 scope에 변경되어 버렸다. 이럴 때 우리는 .bind()를 쓴다!
+```javascript
+nav.addEventListener('click', toggleNav.bind(scope, arg1, arg2), false);
+```
+이처럼 작성하면 toggleNav는 호출되지 않고, 또한 scope이 변화되지 않은채로(필요하다면 변화시킬 수 있다.) 그 인수들과 함께 다른 function의 인수로 사용되어 졌다.
 
 ## Private 및 Public Scope 만들기
-
 _**이 문서는 현재 작성 중입니다.**_
 
 ### Reference
